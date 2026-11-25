@@ -32,6 +32,14 @@ jobs:
       - name: Verify Flutter Version
         run: flutter --version
 
+      - name: Complete Android Project Scaffolding
+        run: |
+          if [ ! -f "android/gradlew" ]; then
+            echo "Generating Gradle wrapper and missing Android assets..."
+            flutter create . --platforms=android --org=com.galondekat
+          fi
+          chmod +x android/gradlew
+
       - name: Get Flutter Dependencies
         run: flutter pub get
 
