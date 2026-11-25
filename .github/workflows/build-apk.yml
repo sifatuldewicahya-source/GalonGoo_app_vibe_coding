@@ -2,9 +2,13 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   pull_request:
-    branches: [ main, master ]
+    branches:
+      - main
+      - master
   workflow_dispatch: # Memungkinkan tombol 'Run workflow' manual di tab Actions GitHub
 
 jobs:
@@ -13,9 +17,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Mengambil kode dari repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Menyiapkan environment Java 17
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
@@ -23,32 +29,44 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      # 3. Menyiapkan Flutter SDK versi stabil terbaru
       - name: Set up Flutter SDK
         uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
           cache: true
 
-      - name: Verify Flutter Version
+      # 4. Verifikasi instalasi Flutter
+      - name: Verify Flutter Installation
         run: flutter --version
 
-      - name: Complete Android Project Scaffolding
+      # 5. Memastikan kelengkapan berkas Android & Gradle Wrapper
+      - name: Ensure Android Project & Gradle Wrapper
         run: |
           if [ ! -f "android/gradlew" ]; then
-            echo "Generating Gradle wrapper and missing Android assets..."
+            echo "Gradle wrapper tidak ditemukan. Menjalankan flutter create untuk melengkapi berkas Android..."
             flutter create . --platforms=android --org=com.galondekat
           fi
           chmod +x android/gradlew
 
-      - name: Get Flutter Dependencies
+      # 6. Mengambil dependensi paket Flutter
+      - name: Get Dependencies
         run: flutter pub get
 
+      # 7. Memeriksa dan menganalisis kode Flutter
+      - name: Analyze Project
+        run: flutter analyze
+        continue-on-error: true
+
+      # 8. Membangun APK Release Android
       - name: Build Release APK
         run: flutter build apk --release --no-tree-shake-icons
 
-      - name: Upload Release APK as Artifact
+      # 9. Mengunggah file APK sebagai Artifact yang dapat diunduh
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
           name: GalonDekat-Release-APK
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: build/app/outputs/flutter-apk/*.apk
+          if-no-files-found: error
           retention-days: 30
