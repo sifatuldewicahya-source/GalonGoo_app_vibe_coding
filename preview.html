@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pratinjau UI GalonDekat (Material 3 Android)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap');
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #0f172a;
+    }
+    /* Android Phone Mockup Frame */
+    .phone-frame {
+      width: 390px;
+      height: 780px;
+      border-radius: 44px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 0 10px #1e293b, 0 0 0 12px #334155;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: #f8fafc;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+  <!-- Header Kontrol Pratinjau -->
+  <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-4 mb-6 text-white">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-sky-500/20 border border-sky-400 flex items-center justify-center text-sky-400 text-xl font-bold">
+        <i class="fa-solid fa-droplet"></i>
+      </div>
+      <div>
+        <h1 class="text-xl font-bold tracking-tight">GalonDekat — Pratinjau Interaktif UI</h1>
+        <p class="text-xs text-slate-400">Simulasi Desain Material 3 Android & Database Supabase PostGIS</p>
+      </div>
+    </div>
+
+    <!-- Mode Switcher -->
+    <div class="flex items-center bg-slate-800 p-1 rounded-xl border border-slate-700">
+      <button id="btnRoleBuyer" onclick="switchRole('buyer')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white transition-all flex items-center gap-2">
+        <i class="fa-solid fa-cart-shopping"></i> Mode Pembeli
+      </button>
+      <button id="btnRoleSeller" onclick="switchRole('seller')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2">
+        <i class="fa-solid fa-store"></i> Mode Penjual
+      </button>
+    </div>
+  </header>
+
+  <!-- Container Mockup Ponsel Android -->
+  <main class="phone-frame">
+    <!-- Status Bar Android -->
+    <div class="h-9 px-6 pt-2 bg-white flex items-center justify-between text-xs text-slate-800 font-medium z-30 select-none">
+      <span>11:45</span>
+      <div class="w-20 h-4 bg-slate-900 rounded-full flex items-center justify-center">
+        <div class="w-2.5 h-2.5 bg-slate-800 rounded-full"></div>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs text-slate-700">
+        <i class="fa-solid fa-signal text-[10px]"></i>
+        <i class="fa-solid fa-wifi text-[10px]"></i>
+        <i class="fa-solid fa-battery-full text-xs"></i>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEWPORT PEMBELI (BUYER APP) -->
+    <!-- ========================================== -->
+    <div id="buyerContainer" class="flex-1 flex flex-col overflow-hidden">
+      
+      <!-- Top App Bar -->
+      <div class="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between z-20">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-sky-100 text-sky-600 flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-droplet"></i>
+          </div>
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">GalonDekat</h2>
+            <p class="text-[10px] text-slate-500 flex items-center gap-1">
+              <i class="fa-solid fa-location-dot text-sky-500"></i> Jl. Merdeka No. 45
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openBuyerCart()" class="relative w-8 h-8 rounded-full bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-600 text-sm">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cartBadge" class="absolute -top-1 -right-1 w-4 h-4 bg-sky-600 text-white rounded-full text-[9px] font-bold flex items-center justify-center">2</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Buyer Content Screens -->
+      <div id="buyerScreenContent" class="flex-1 overflow-y-auto custom-scroll pb-16">
+        
+        <!-- Screen: Home (Map & List Depot) -->
+        <div id="buyerScreenHome">
+          <!-- OpenStreetMap Mockup Header -->
+          <div class="relative h-44 bg-slate-200 overflow-hidden border-b border-slate-200">
+            <!-- Simulated Map Background -->
+            <div class="absolute inset-0 opacity-80" style="background: radial-gradient(circle at 50% 50%, #e2e8f0 10%, #cbd5e1 90%); background-size: 20px 20px;">
+              <!-- Simulated Roads -->
+              <div class="absolute top-1/2 left-0 w-full h-3 bg-white/80 -rotate-6"></div>
+              <div class="absolute top-0 left-1/3 w-3 h-full bg-white/80 rotate-12"></div>
+            </div>
+
+            <!-- User Pin -->
+            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full bg-sky-600 text-white shadow-lg flex items-center justify-center text-xs animate-bounce">
+                <i class="fa-solid fa-person-walking"></i>
+              </div>
+              <span class="bg-slate-900/80 text-white text-[9px] px-2 py-0.5 rounded-full mt-1">Lokasi Anda</span>
+            </div>
+
+            <!-- Store Pin 1 -->
+            <div class="absolute top-8 left-16 flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-teal-600 text-white shadow-md flex items-center justify-center text-[11px]">
+                <i class="fa-solid fa-store"></i>
+              </div>
+              <span class="bg-white/90 text-slate-800 text-[8px] font-bold px-1.5 py-0.5 rounded shadow mt-0.5">Depot Sehat (0.8 km)</span>
+            </div>
+
+            <!-- Store Pin 2 -->
+            <div class="absolute bottom-8 right-12 flex flex-col items-center">
+              <div class="w-7 h-7 rounded-full bg-teal-600 text-white shadow-md flex items-center justify-center text-[11px]">
+                <i class="fa-solid fa-store"></i>
+              </div>
+              <span class="bg-white/90 text-slate-800 text-[8px] font-bold px-1.5 py-0.5 rounded shadow mt-0.5">Depot Sumber Barokah (1.4 km)</span>
+            </div>
+
+            <!-- GPS Button -->
+            <button class="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-white shadow-md text-sky-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-crosshairs"></i>
+            </button>
+          </div>
+
+          <!-- Section: Depot Terdekat -->
+          <div class="p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Depot Terdekat (Radius PostGIS)</h3>
+              <span class="text-[11px] text-sky-600 font-medium">3 Toko Aktif</span>
+            </div>
+
+            <!-- Depot Card 1 -->
+            <div onclick="openStoreDetail('Depot Sehat Berkah', '0.8 km', '5.000', 1)" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-sky-400 transition cursor-pointer">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-store"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Depot Sehat Berkah</h4>
+                    <p class="text-[11px] text-slate-500">Jl. Kaliurang KM 5.2</p>
+                  </div>
+                </div>
+                <span class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2 py-0.5 rounded-md border border-emerald-200">Buka</span>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-route text-slate-400"></i> 0.8 km</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-truck text-slate-400"></i> Ongkir Flat: Rp 5.000</span>
+                <span class="bg-amber-50 text-amber-700 font-semibold px-2 py-0.5 rounded text-[10px]">Antrean: 2</span>
+              </div>
+            </div>
+
+            <!-- Depot Card 2 -->
+            <div onclick="openStoreDetail('Depot Sumber Barokah RO', '1.4 km', '4.000', 4)" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-sky-400 transition cursor-pointer">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-faucet-drip"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Depot Sumber Barokah RO</h4>
+                    <p class="text-[11px] text-slate-500">Jl. Mawar No. 12</p>
+                  </div>
+                </div>
+                <span class="bg-emerald-50 text-emerald-600 text-[10px] font-bold px-2 py-0.5 rounded-md border border-emerald-200">Buka</span>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-route text-slate-400"></i> 1.4 km</span>
+                <span class="flex items-center gap-1.5"><i class="fa-solid fa-truck text-slate-400"></i> Ongkir Flat: Rp 4.000</span>
+                <span class="bg-amber-50 text-amber-700 font-semibold px-2 py-0.5 rounded text-[10px]">Antrean: 4</span>
+              </div>
+            </div>
+
+            <!-- Depot Card 3 (Tutup) -->
+            <div class="bg-white/60 p-3.5 rounded-2xl border border-slate-200 opacity-70">
+              <div class="flex items-start justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-store-slash"></i>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-700">Toko Galon Jaya Mandiri</h4>
+                    <p class="text-[11px] text-slate-400">Jl. Kenanga No. 8 (2.1 km)</p>
+                  </div>
+                </div>
+                <span class="bg-rose-50 text-rose-600 text-[10px] font-bold px-2 py-0.5 rounded-md border border-rose-200">Tutup</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen: Store Detail & Catalog -->
+        <div id="buyerScreenDetail" class="hidden p-4 space-y-3">
+          <button onclick="backToHome()" class="text-xs text-sky-600 font-semibold flex items-center gap-1.5 mb-1">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Daftar Depot
+          </button>
+
+          <!-- Store Header -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between">
+              <h3 id="detailStoreName" class="text-base font-bold text-slate-900">Depot Sehat Berkah</h3>
+              <a href="#" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm border border-emerald-200">
+                <i class="fa-brands fa-whatsapp"></i>
+              </a>
+            </div>
+            <p id="detailStoreInfo" class="text-xs text-slate-500 mt-1">Jarak: 0.8 km • Ongkir Flat: Rp 5.000</p>
+          </div>
+
+          <!-- Product Catalog -->
+          <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider mt-4">Katalog Galon & Air Isi Ulang</h4>
+
+          <!-- Product Item 1: Aqua 19L -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h5 class="text-sm font-bold text-slate-900">Aqua Galon 19L</h5>
+                <p class="text-[11px] text-slate-500">Air mineral asli Danone Aqua</p>
+              </div>
+              <span class="bg-sky-50 text-sky-700 text-[10px] font-bold px-2 py-0.5 rounded">Stok: 24</span>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <p class="text-[10px] text-slate-500">Tukar Galon: <b class="text-slate-800">Rp 20.000</b></p>
+                <p class="text-[10px] text-slate-500">Beli Baru + Isi: <b class="text-slate-800">Rp 65.000</b></p>
+              </div>
+              <button onclick="openVariantModal('Aqua Galon 19L', 20000, 65000)" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                + Tambah
+              </button>
+            </div>
+          </div>
+
+          <!-- Product Item 2: Le Minerale 15L -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h5 class="text-sm font-bold text-slate-900">Le Minerale Galon 15L</h5>
+                <p class="text-[11px] text-slate-500">Galon sekali pakai dengan mineral alami</p>
+              </div>
+              <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded">Sisa 3 (Menipis)</span>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <p class="text-[10px] text-slate-500">Harga Unit: <b class="text-slate-800">Rp 22.000</b></p>
+              </div>
+              <button onclick="openVariantModal('Le Minerale 15L', 22000, 22000)" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                + Tambah
+              </button>
+            </div>
+          </div>
+
+          <!-- Product Item 3: Air Isi Ulang RO -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h5 class="text-sm font-bold text-slate-900">Air Isi Ulang RO Segar</h5>
+                <p class="text-[11px] text-slate-500">Penyaringan membran Reverse Osmosis</p>
+              </div>
+              <span class="bg-sky-50 text-sky-700 text-[10px] font-bold px-2 py-0.5 rounded">Tersedia</span>
+            </div>
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <p class="text-[10px] text-slate-500">Tukar Isi: <b class="text-slate-800">Rp 7.000</b></p>
+                <p class="text-[10px] text-slate-500">Galon Kosong + Air: <b class="text-slate-800">Rp 45.000</b></p>
+              </div>
+              <button onclick="openVariantModal('Air Isi Ulang RO', 7000, 45000)" class="bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                + Tambah
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen: Cart & Split Checkout -->
+        <div id="buyerScreenCart" class="hidden p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Keranjang Belanja (2 Depot)</h3>
+            <span class="text-xs text-rose-500 cursor-pointer">Kosongkan</span>
+          </div>
+
+          <!-- Depot A Items Card -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+              <i class="fa-solid fa-store text-sky-600 text-xs"></i>
+              <h5 class="text-xs font-bold text-slate-800">Depot Sehat Berkah</h5>
+            </div>
+            <div class="flex justify-between text-xs">
+              <div>
+                <p class="font-semibold text-slate-800">Aqua Galon 19L</p>
+                <p class="text-[10px] text-slate-500">Varian: Tukar Galon • 1x</p>
+              </div>
+              <span class="font-bold text-slate-800">Rp 20.000</span>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
+              <span>Ongkir Flat Toko:</span>
+              <span class="font-semibold text-slate-700">Rp 5.000</span>
+            </div>
+          </div>
+
+          <!-- Depot B Items Card -->
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+            <div class="flex items-center gap-2 border-b border-slate-100 pb-2">
+              <i class="fa-solid fa-faucet-drip text-teal-600 text-xs"></i>
+              <h5 class="text-xs font-bold text-slate-800">Depot Sumber Barokah RO</h5>
+            </div>
+            <div class="flex justify-between text-xs">
+              <div>
+                <p class="font-semibold text-slate-800">Air Isi Ulang RO</p>
+                <p class="text-[10px] text-slate-500">Varian: Beli Galon Baru + Isi • 1x</p>
+              </div>
+              <span class="font-bold text-slate-800">Rp 45.000</span>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
+              <span>Ongkir Flat Toko:</span>
+              <span class="font-semibold text-slate-700">Rp 4.000</span>
+            </div>
+          </div>
+
+          <!-- Payment Summary -->
+          <div class="bg-sky-50/70 p-3.5 rounded-2xl border border-sky-200 space-y-2 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Metode Pembayaran:</span>
+              <span class="font-bold text-sky-800">Tunai / COD saat Sampai</span>
+            </div>
+            <div class="flex justify-between text-slate-800 font-bold text-sm pt-2 border-t border-sky-200">
+              <span>Total Pembayaran (COD):</span>
+              <span class="text-sky-700 font-extrabold text-base">Rp 74.000</span>
+            </div>
+          </div>
+
+          <button onclick="placeOrder()" class="w-full bg-sky-600 hover:bg-sky-700 text-white py-3 rounded-xl font-bold text-xs shadow-md">
+            Pesan Sekarang (Split Checkout COD)
+          </button>
+        </div>
+
+        <!-- Screen: Realtime Tracking -->
+        <div id="buyerScreenTracking" class="hidden p-4 space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Pelacakan Pesanan Real-Time</h3>
+
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[10px] text-slate-400 font-mono">#GLN-20261125-01</p>
+                <h4 class="text-sm font-bold text-slate-800">Depot Sehat Berkah</h4>
+              </div>
+              <span class="bg-amber-50 text-amber-700 text-[10px] font-bold px-2 py-0.5 rounded-md border border-amber-200">Sedang Disiapkan</span>
+            </div>
+
+            <!-- Stepper Timeline -->
+            <div class="py-2 space-y-2">
+              <div class="flex items-center gap-3 text-xs">
+                <div class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px]"><i class="fa-solid fa-check"></i></div>
+                <span class="text-slate-800 font-medium">Pesanan Dikonfirmasi Toko</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <div class="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-[10px] animate-pulse"><i class="fa-solid fa-spinner"></i></div>
+                <span class="text-sky-700 font-bold">Galon Sedang Disiapkan / Diisi</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <div class="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center text-[10px]"><i class="fa-solid fa-motorcycle"></i></div>
+                <span>Dalam Pengiriman Kurir Toko</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-400">
+                <div class="w-5 h-5 rounded-full bg-slate-200 flex items-center justify-center text-[10px]"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                <span>Sampai & Bayar Tunai (COD Selesai)</span>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800">Total COD: Rp 25.000</span>
+              <a href="#" class="text-xs text-emerald-600 font-bold flex items-center gap-1">
+                <i class="fa-brands fa-whatsapp"></i> Chat Toko
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Buyer Bottom Navigation Bar -->
+      <nav class="bg-white border-t border-slate-200 px-6 py-2 flex items-center justify-around z-20">
+        <button onclick="navBuyer('home')" id="navBuyerHome" class="flex flex-col items-center text-sky-600 text-[10px] font-semibold gap-1">
+          <i class="fa-solid fa-house text-base"></i> Beranda
+        </button>
+        <button onclick="navBuyer('tracking')" id="navBuyerTracking" class="flex flex-col items-center text-slate-400 hover:text-slate-600 text-[10px] font-semibold gap-1">
+          <i class="fa-solid fa-clock-rotate-left text-base"></i> Pesanan
+        </button>
+        <button onclick="navBuyer('cart')" id="navBuyerCart" class="flex flex-col items-center text-slate-400 hover:text-slate-600 text-[10px] font-semibold gap-1">
+          <i class="fa-solid fa-bag-shopping text-base"></i> Keranjang
+        </button>
+      </nav>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VIEWPORT PENJUAL (SELLER APP) -->
+    <!-- ========================================== -->
+    <div id="sellerContainer" class="flex-1 flex flex-col overflow-hidden hidden">
+      <!-- Seller Top Bar -->
+      <div class="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between z-20">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Depot Sehat Berkah</h2>
+          <p class="text-[10px] text-slate-500">Dashboard Operasional Toko</p>
+        </div>
+        <!-- Toggle Buka / Tutup -->
+        <div class="flex items-center gap-2">
+          <span id="sellerStatusText" class="text-[10px] font-bold text-emerald-600">Buka</span>
+          <button onclick="toggleSellerOpen()" id="btnSellerToggle" class="w-9 h-5 bg-emerald-500 rounded-full p-0.5 flex items-center justify-end transition-all">
+            <div class="w-4 h-4 bg-white rounded-full shadow-md"></div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Seller Scrollable Content -->
+      <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+        
+        <!-- Metrics Cards -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[10px] text-slate-500">Omzet Hari Ini (COD)</p>
+            <h4 class="text-base font-extrabold text-sky-600 mt-1">Rp 345.000</h4>
+            <span class="text-[9px] text-emerald-600 font-medium">14 Pesanan Selesai</span>
+          </div>
+          <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[10px] text-slate-500">Antrean Aktif</p>
+            <h4 class="text-base font-extrabold text-amber-600 mt-1">3 Pesanan</h4>
+            <span class="text-[9px] text-slate-400 font-medium">Perlu ditindaklanjuti</span>
+          </div>
+        </div>
+
+        <!-- Order Management Tabs -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Antrean Pesanan Masuk</h4>
+            <span class="w-5 h-5 bg-sky-500 text-white rounded-full text-[10px] font-bold flex items-center justify-center">1</span>
+          </div>
+
+          <!-- Order Card in Queue -->
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-800">Budi Santoso</span>
+              <span class="font-extrabold text-sky-600">Rp 25.000 (COD)</span>
+            </div>
+            <p class="text-[11px] text-slate-600">1x Aqua Galon 19L (Tukar Kosong)</p>
+            <p class="text-[10px] text-slate-500"><i class="fa-solid fa-location-dot"></i> Kos Melati, Jl. Kenanga No. 4 (0.6 km)</p>
+            
+            <!-- Seller Action Buttons -->
+            <div class="flex items-center gap-2 pt-2 border-t border-slate-200">
+              <button onclick="sellerRejectOrder()" class="flex-1 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg text-xs font-bold border border-rose-200">
+                Tolak
+              </button>
+              <button onclick="sellerAcceptOrder()" class="flex-1 py-1.5 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-xs font-bold">
+                Terima & Kirim
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inventory Quick Restock -->
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Stok Galon Siap Kirim</h4>
+            <span class="text-[10px] text-sky-600 font-semibold cursor-pointer">+ Tambah Produk</span>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs p-2 bg-slate-50 rounded-xl">
+              <div>
+                <p class="font-bold text-slate-800">Aqua 19L</p>
+                <p class="text-[10px] text-slate-500">Stok: 24 unit</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="alert('Stok Aqua +5 berhasil ditambah')" class="px-2 py-1 bg-white border border-slate-200 rounded text-slate-700 font-bold text-[10px]">+5</button>
+                <button onclick="alert('Stok Aqua +10 berhasil ditambah')" class="px-2 py-1 bg-white border border-slate-200 rounded text-slate-700 font-bold text-[10px]">+10</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs p-2 bg-amber-50/60 border border-amber-200 rounded-xl">
+              <div>
+                <p class="font-bold text-slate-800">Le Minerale 15L</p>
+                <p class="text-[10px] text-amber-700 font-bold">Sisa 3 unit (Menipis!)</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button onclick="alert('Stok Le Minerale +5 berhasil ditambah')" class="px-2 py-1 bg-white border border-amber-300 rounded text-amber-800 font-bold text-[10px]">+5</button>
+                <button onclick="alert('Stok Le Minerale +10 berhasil ditambah')" class="px-2 py-1 bg-white border border-amber-300 rounded text-amber-800 font-bold text-[10px]">+10</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Variant Modal (Buyer) -->
+    <div id="variantModal" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end">
+      <div class="w-full bg-white rounded-t-3xl p-5 space-y-4 animate-slide-up">
+        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto"></div>
+        <div>
+          <h4 id="modalProductName" class="text-base font-bold text-slate-900">Aqua Galon 19L</h4>
+          <p class="text-xs text-slate-500">Pilih varian transaksi galon:</p>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <label class="flex items-center justify-between p-3 rounded-xl border border-sky-500 bg-sky-50/50 cursor-pointer">
+            <div class="flex items-center gap-2">
+              <input type="radio" name="variant" checked class="text-sky-600">
+              <div>
+                <p class="font-bold text-slate-800">Tukar Galon Kosong</p>
+                <p class="text-[10px] text-slate-500">Serahkan galon kosong bermerek sama ke kurir</p>
+              </div>
+            </div>
+            <span id="modalRefillPrice" class="font-bold text-slate-900">Rp 20.000</span>
+          </label>
+
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+            <div class="flex items-center gap-2">
+              <input type="radio" name="variant" class="text-sky-600">
+              <div>
+                <p class="font-bold text-slate-800">Beli Galon Baru + Isi</p>
+                <p class="text-[10px] text-slate-500">Tabung galon baru menjadi milik pembeli</p>
+              </div>
+            </div>
+            <span id="modalFullPrice" class="font-bold text-slate-900">Rp 65.000</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2 pt-2">
+          <button onclick="closeVariantModal()" class="flex-1 py-2.5 bg-slate-100 rounded-xl text-xs font-semibold text-slate-600">
+            Batal
+          </button>
+          <button onclick="addToCartConfirm()" class="flex-2 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl text-xs font-bold px-4">
+            Masukkan Keranjang
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="mt-4 text-xs text-slate-500 text-center">
+    GalonDekat v1.0 • Flutter Android Material 3 + Supabase Realtime PostGIS
+  </footer>
+
+  <script>
+    function switchRole(role) {
+      const btnBuyer = document.getElementById('btnRoleBuyer');
+      const btnSeller = document.getElementById('btnRoleSeller');
+      const buyerContainer = document.getElementById('buyerContainer');
+      const sellerContainer = document.getElementById('sellerContainer');
+
+      if (role === 'buyer') {
+        btnBuyer.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white transition-all flex items-center gap-2';
+        btnSeller.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2';
+        buyerContainer.classList.remove('hidden');
+        sellerContainer.classList.add('hidden');
+      } else {
+        btnSeller.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 text-white transition-all flex items-center gap-2';
+        btnBuyer.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center gap-2';
+        sellerContainer.classList.remove('hidden');
+        buyerContainer.classList.add('hidden');
+      }
+    }
+
+    function navBuyer(screen) {
+      document.getElementById('buyerScreenHome').classList.add('hidden');
+      document.getElementById('buyerScreenDetail').classList.add('hidden');
+      document.getElementById('buyerScreenCart').classList.add('hidden');
+      document.getElementById('buyerScreenTracking').classList.add('hidden');
+
+      document.getElementById('navBuyerHome').className = 'flex flex-col items-center text-slate-400 text-[10px] font-semibold gap-1';
+      document.getElementById('navBuyerTracking').className = 'flex flex-col items-center text-slate-400 text-[10px] font-semibold gap-1';
+      document.getElementById('navBuyerCart').className = 'flex flex-col items-center text-slate-400 text-[10px] font-semibold gap-1';
+
+      if (screen === 'home') {
+        document.getElementById('buyerScreenHome').classList.remove('hidden');
+        document.getElementById('navBuyerHome').className = 'flex flex-col items-center text-sky-600 text-[10px] font-semibold gap-1';
+      } else if (screen === 'cart') {
+        document.getElementById('buyerScreenCart').classList.remove('hidden');
+        document.getElementById('navBuyerCart').className = 'flex flex-col items-center text-sky-600 text-[10px] font-semibold gap-1';
+      } else if (screen === 'tracking') {
+        document.getElementById('buyerScreenTracking').classList.remove('hidden');
+        document.getElementById('navBuyerTracking').className = 'flex flex-col items-center text-sky-600 text-[10px] font-semibold gap-1';
+      }
+    }
+
+    function openStoreDetail(name, distance, fee, queue) {
+      document.getElementById('buyerScreenHome').classList.add('hidden');
+      document.getElementById('buyerScreenDetail').classList.remove('hidden');
+      document.getElementById('detailStoreName').innerText = name;
+      document.getElementById('detailStoreInfo').innerText = `Jarak: ${distance} • Ongkir Flat: Rp ${fee} • Antrean: ${queue}`;
+    }
+
+    function backToHome() {
+      navBuyer('home');
+    }
+
+    function openBuyerCart() {
+      navBuyer('cart');
+    }
+
+    function openVariantModal(productName, refillPrice, fullPrice) {
+      document.getElementById('modalProductName').innerText = productName;
+      document.getElementById('modalRefillPrice').innerText = `Rp ${refillPrice.toLocaleString('id-ID')}`;
+      document.getElementById('modalFullPrice').innerText = `Rp ${fullPrice.toLocaleString('id-ID')}`;
+      document.getElementById('variantModal').classList.remove('hidden');
+    }
+
+    function closeVariantModal() {
+      document.getElementById('variantModal').classList.add('hidden');
+    }
+
+    function addToCartConfirm() {
+      closeVariantModal();
+      alert('Produk berhasil ditambahkan ke keranjang!');
+    }
+
+    function placeOrder() {
+      alert('Pesanan berhasil dibuat dengan metode Split Checkout (COD)! Menuju pelacakan real-time...');
+      navBuyer('tracking');
+    }
+
+    let isStoreOpen = true;
+    function toggleSellerOpen() {
+      isStoreOpen = !isStoreOpen;
+      const btn = document.getElementById('btnSellerToggle');
+      const text = document.getElementById('sellerStatusText');
+      if (isStoreOpen) {
+        btn.className = 'w-9 h-5 bg-emerald-500 rounded-full p-0.5 flex items-center justify-end transition-all';
+        text.className = 'text-[10px] font-bold text-emerald-600';
+        text.innerText = 'Buka';
+      } else {
+        btn.className = 'w-9 h-5 bg-rose-500 rounded-full p-0.5 flex items-center justify-start transition-all';
+        text.className = 'text-[10px] font-bold text-rose-600';
+        text.innerText = 'Tutup';
+      }
+    }
+
+    function sellerAcceptOrder() {
+      alert('Pesanan diterima! Status diubah menjadi "Dalam Pengiriman"');
+    }
+
+    function sellerRejectOrder() {
+      const reason = prompt('Masukkan alasan penolakan untuk pembeli:', 'Stok galon saat ini sedang habis');
+      if (reason) {
+        alert('Pesanan ditolak dengan alasan: "' + reason + '". Stok otomatis dipulihkan ke database.');
+      }
+    }
+  </script>
+</body>
+</html>
