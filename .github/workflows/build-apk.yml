@@ -43,9 +43,11 @@ jobs:
       # 5. Memastikan kelengkapan berkas Android & Gradle Wrapper
       - name: Ensure Android Project & Gradle Wrapper
         run: |
-          if [ ! -f "android/gradlew" ]; then
-            echo "Gradle wrapper tidak ditemukan. Menjalankan flutter create untuk melengkapi berkas Android..."
-            flutter create . --platforms=android --org=com.galondekat
+          if [ ! -f "android/gradle/wrapper/gradle-wrapper.jar" ]; then
+            echo "Membuat gradle-wrapper.jar menggunakan Gradle bawaan runner..."
+            cd android
+            gradle wrapper --gradle-version 8.9 --distribution-type bin || true
+            cd ..
           fi
           chmod +x android/gradlew
 
