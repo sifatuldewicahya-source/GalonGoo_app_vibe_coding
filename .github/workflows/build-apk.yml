@@ -65,7 +65,7 @@ jobs:
 
       # 8. Membangun APK Release Android
       - name: Build Release APK
-        run: flutter build apk --release --no-tree-shake-icons
+        run: flutter build apk --release --no-tree-shake-icons --verbose
 
       # 9. Mengunggah file APK sebagai Artifact yang dapat diunduh
       - name: Upload Release APK
